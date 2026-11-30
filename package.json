@@ -1,0 +1,7 @@
+{
+  "name": "stale-branch-cleanup",
+  "version": "1.0.0",
+  "description": "GitHub Action that finds and optionally deletes stale branches",
+  "main": "index.js",
+  "license": "MIT"
+}

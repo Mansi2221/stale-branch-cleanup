@@ -1,0 +1,32 @@
+name: 'Stale Branch Cleanup'
+description: 'Finds stale branches with no recent commits and optionally deletes them'
+branding:
+  icon: 'git-branch'
+  color: 'orange'
+
+inputs:
+  github-token:
+    description: 'GitHub token with repo scope'
+    default: ${{ github.token }}
+  days:
+    description: 'Number of days since last commit to consider a branch stale'
+    default: '90'
+  delete:
+    description: 'Whether to delete stale branches (true/false)'
+    default: 'false'
+  protected-branches:
+    description: 'Comma-separated list of branches to never delete'
+    default: 'main,master,develop,staging,production'
+  create-issue:
+    description: 'Create a GitHub issue listing stale branches'
+    default: 'true'
+
+outputs:
+  stale-branches:
+    description: 'JSON array of stale branch names'
+  deleted-branches:
+    description: 'JSON array of deleted branch names'
+
+runs:
+  using: 'node20'
+  main: 'index.js'
