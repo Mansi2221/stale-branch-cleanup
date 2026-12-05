@@ -1,0 +1,19 @@
+name: test
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dry run (list only, do not delete)
+        uses: ./
+        with:
+          days: '3650'
+          delete: 'false'
+          create-issue: 'false'

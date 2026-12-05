@@ -3,5 +3,14 @@
   "version": "1.0.0",
   "description": "GitHub Action that finds and optionally deletes stale branches",
   "main": "index.js",
-  "license": "MIT"
+  "license": "MIT",
+  "author": "Mansi Patil",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Mansi2221/stale-branch-cleanup.git"
+  },
+  "keywords": [
+    "github-action",
+    "stale-branch-cleanup"
+  ]
 }
