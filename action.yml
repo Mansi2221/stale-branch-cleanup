@@ -1,5 +1,6 @@
 name: 'Stale Branch Cleanup'
 description: 'Finds stale branches with no recent commits and optionally deletes them'
+author: 'Mansi2221'
 branding:
   icon: 'git-branch'
   color: 'orange'
