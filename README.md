@@ -1,5 +1,8 @@
 # Stale Branch Cleanup
 
+[![GitHub Marketplace](https://img.shields.io/badge/Marketplace-Stale%20Branch%20Cleanup-orange?style=flat-square&logo=github)](https://github.com/marketplace/actions/stale-branch-cleanup)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=flat-square)](LICENSE)
+
 A GitHub Action that finds branches with no recent commits and optionally deletes them. Run on a schedule to keep your repo clean.
 
 ## Quick Start
