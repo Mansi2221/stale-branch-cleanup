@@ -1,14 +1,68 @@
 const { execSync } = require("child_process");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
 
+/**
+ * Makes an authenticated request to the GitHub API.
+ * @param {string} endpoint - API path (e.g. /repos/owner/repo/branches)
+ * @param {string} method - HTTP method
+ * @param {object|null} body - Request body for POST/PUT/PATCH
+ * @returns {object} Parsed JSON response
+ */
 function api(endpoint, method = "GET", body = null) {
   const token = process.env.INPUT_GITHUB_TOKEN || process.env.GITHUB_TOKEN;
+  if (!token) {
+    throw new Error(
+      "No GitHub token found. Set INPUT_GITHUB_TOKEN or GITHUB_TOKEN."
+    );
+  }
   let cmd =
-    `curl -s -H "Authorization: token ${token}" ` +
+    `curl -s -w "\\n%{http_code}" -H "Authorization: token ${token}" ` +
     `-H "Accept: application/vnd.github+json" `;
   if (method !== "GET") cmd += `-X ${method} `;
   if (body) cmd += `-d '${JSON.stringify(body)}' `;
   cmd += `"https://api.github.com${endpoint}"`;
-  return JSON.parse(execSync(cmd, { encoding: "utf8" }));
+
+  const raw = execSync(cmd, { encoding: "utf8" }).trim();
+  const lastNewline = raw.lastIndexOf("\n");
+  const responseBody = lastNewline >= 0 ? raw.slice(0, lastNewline) : "";
+  const statusCode = parseInt(
+    lastNewline >= 0 ? raw.slice(lastNewline + 1) : raw,
+    10
+  );
+
+  if (statusCode >= 400) {
+    throw new Error(
+      `GitHub API ${method} ${endpoint} returned ${statusCode}: ${responseBody}`
+    );
+  }
+
+  if (!responseBody) return null;
+
+  try {
+    return JSON.parse(responseBody);
+  } catch (parseErr) {
+    throw new Error(
+      `Failed to parse GitHub API response for ${endpoint}: ${parseErr.message}`
+    );
+  }
+}
+
+/**
+ * Writes a value to GitHub Actions output using the recommended file method.
+ * Falls back to the deprecated ::set-output command if GITHUB_OUTPUT is not set.
+ * @param {string} name - Output parameter name
+ * @param {string} value - Output value
+ */
+function setOutput(name, value) {
+  const outputFile = process.env.GITHUB_OUTPUT;
+  if (outputFile) {
+    fs.appendFileSync(outputFile, `${name}=${value}${os.EOL}`);
+  } else {
+    // Fallback for older runners
+    console.log(`::set-output name=${name}::${value}`);
+  }
 }
 
 async function run() {
@@ -114,8 +168,8 @@ async function run() {
     console.log("Created issue with stale branch report");
   }
 
-  console.log(`::set-output name=stale-branches::${JSON.stringify(staleBranches.map((b) => b.name))}`);
-  console.log(`::set-output name=deleted-branches::${JSON.stringify(deletedBranches)}`);
+  setOutput("stale-branches", JSON.stringify(staleBranches.map((b) => b.name)));
+  setOutput("deleted-branches", JSON.stringify(deletedBranches));
 }
 
 run().catch((err) => {
